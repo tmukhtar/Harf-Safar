@@ -11,6 +11,7 @@ img{max-width:100%}
 [hidden]{display:none!important}
 </style>
 <title>Harf Safar</title>
+<meta name="claude:search" content="A children's Urdu reading app: 15 letter lessons with Meet, Trace, Play and Read steps, plus a tap-a-word picture story. Each lesson shows progress dots, and a bar tracks lessons and stories finished on this device. Like an alphabet phonics app or a bilingual early reader.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap">
@@ -64,6 +65,17 @@ header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-betw
 .lesson-btn .ur{font-size:1.25rem;line-height:1.9;white-space:nowrap}
 .lesson-btn[aria-current="true"]{border-color:var(--accent);background:var(--accent-soft)}
 
+.progress{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.pbar{flex:1 1 160px;height:10px;border-radius:999px;background:var(--line);overflow:hidden}
+.pbar span{display:block;height:100%;background:var(--good);border-radius:999px;transition:width .4s}
+.ptext{font-weight:700;font-size:.9rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.lesson-btn .pd{display:flex;gap:3px;margin-top:2px}
+.lesson-btn .pd i{width:7px;height:7px;border-radius:50%;background:var(--line)}
+.lesson-btn .pd i.on{background:var(--good)}
+.lesson-btn.done{border-color:var(--good)}
+.lesson-btn.done small{color:var(--good)}
+.step.done b{background:var(--good);color:var(--surface)}
+.reset{border:0;background:none;color:var(--muted);text-decoration:underline;font-size:.85rem;padding:0 0 0 6px}
 .steps{display:flex;gap:6px;flex-wrap:wrap}
 .step{border:0;background:transparent;padding:6px 12px;border-radius:999px;font-weight:700;color:var(--muted);
   display:inline-flex;gap:6px;align-items:center}
@@ -174,6 +186,7 @@ canvas{width:100%;max-width:340px;aspect-ratio:1/1;border-radius:18px;background
     </div>
   </header>
 
+  <div class="progress" id="progress" aria-live="polite"></div>
   <nav class="lessons" id="lessons" aria-label="Lessons"></nav>
   <nav class="steps" id="steps" aria-label="Lesson steps"></nav>
 
@@ -181,7 +194,7 @@ canvas{width:100%;max-width:340px;aspect-ratio:1/1;border-radius:18px;background
 
   <section class="panel" id="panel" aria-live="polite"></section>
 
-  <p class="note">All 15 letter lessons and one story, read by Tauseef. Pictures are placeholders. Version 20.</p>
+  <p class="note">All 15 letter lessons and one story, read by Tauseef. Pictures are placeholders. Version 21. <button class="reset" id="reset">Start again</button></p>
 </div>
 
 <script>
@@ -350,6 +363,20 @@ const $ = s=>document.querySelector(s);
 const el = (tag, attrs={}, html="")=>{ const n=document.createElement(tag);
   for(const [k,v] of Object.entries(attrs)) n.setAttribute(k,v); n.innerHTML=html; return n; };
 function addStar(n=1){ state.stars+=n; store.set("hs.stars",state.stars); $("#stars").textContent="★ "+state.stars; }
+/* Progress, saved on this device only: which of the four steps each lesson has finished. */
+const P = store.get("hs.progress",{});          // { lessonIndex: {0:1,1:1,2:1,3:1} }
+const SD = store.get("hs.storyDone",{});        // { storyId: 1 }
+const stepsDone=i=>[0,1,2,3].filter(k=>(P[i]||{})[k]).length;
+const lessonDone=i=>stepsDone(i)===4;
+function mark(i,k){
+  P[i]=P[i]||{}; if(P[i][k]) return;
+  P[i][k]=1; store.set("hs.progress",P); renderProgress(); if(state.mode!=="stories") renderNav();
+}
+function renderProgress(){
+  const n=LESSONS.filter((_,i)=>lessonDone(i)).length, sd=STORIES.filter(st=>SD[st.id]).length;
+  $("#progress").innerHTML=`<div class="pbar" role="img" aria-label="${n} of ${LESSONS.length} lessons finished"><span style="width:${100*n/LESSONS.length}%"></span></div>
+    <span class="ptext">${n} of ${LESSONS.length} lessons · ${sd} of ${STORIES.length} ${STORIES.length===1?"story":"stories"}</span>`;
+}
 function knownLetters(){ return LESSONS.slice(0,state.lesson+1).flatMap(l=>l.letters); }
 function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; }
 
@@ -357,14 +384,17 @@ function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.flo
 function renderNav(){
   const ln=$("#lessons"); ln.innerHTML="";
   LESSONS.forEach((l,i)=>{
-    const b=el("button",{class:"lesson-btn","aria-current":String(i===state.lesson)},
-      `<small>Lesson ${i+1}</small><span class="ur">${l.letters.length>4 ? l.letters.slice(0,3).map(x=>x.g).join(" ")+" …" : l.letters.map(x=>x.g).join(" ")}</span>`);
+    const d=lessonDone(i);
+    const b=el("button",{class:"lesson-btn"+(d?" done":""),"aria-current":String(i===state.lesson),"aria-label":`Lesson ${i+1}, ${stepsDone(i)} of 4 steps done`},
+      `<small>Lesson ${i+1}${d?" ✓":""}</small><span class="ur">${l.letters.length>4 ? l.letters.slice(0,3).map(x=>x.g).join(" ")+" …" : l.letters.map(x=>x.g).join(" ")}</span>
+       <span class="pd" aria-hidden="true">${[0,1,2,3].map(k=>`<i class="${(P[i]||{})[k]?"on":""}"></i>`).join("")}</span>`);
     b.onclick=()=>{ stopAudio(); state.lesson=i; state.step=0; state.traceIdx=0; state.game=null; store.set("hs.lesson",i); render(); };
     ln.appendChild(b);
   });
   const sn=$("#steps"); sn.innerHTML="";
   STEPS.forEach((s,i)=>{
-    const b=el("button",{class:"step","aria-current":String(i===state.step)},`<b>${i+1}</b>${s}`);
+    const ok=(P[state.lesson]||{})[i];
+    const b=el("button",{class:"step"+(ok?" done":""),"aria-current":String(i===state.step)},`<b>${ok?"✓":i+1}</b>${s}`);
     b.onclick=()=>{ stopAudio(); state.step=i; state.game=null; render(); };
     sn.appendChild(b);
   });
@@ -381,7 +411,7 @@ function shapes(g){
 function renderMeet(p){
   const L=LESSONS[state.lesson];
   p.append(el("h2",{},"Meet the letters"), el("p",{class:"hint"},"Tap a letter to hear it, then its picture word."));
-  const grid=el("div",{class:"letters"});
+  const grid=el("div",{class:"letters"}); const seen=new Set();
   L.letters.forEach(x=>{
     const c=el("button",{class:"lcard","aria-label":`${x.name}, sound ${x.sound}`},
       `<span class="ur glyph">${x.g}</span><span class="name">${x.name}</span>
@@ -389,6 +419,7 @@ function renderMeet(p){
        ${x.joins ? shapes(x.g) : ""}
        ${x.pic ? `<span class="pic"><span class="emo" aria-hidden="true">${x.pic.e}</span><span class="ur">${x.pic.w}</span><span>${x.pic.m}</span></span>` : ""}`);
     c.onclick=()=>{ grid.querySelectorAll(".lcard").forEach(n=>n.classList.remove("playing")); c.classList.add("playing");
+      seen.add(x.g); if(seen.size===L.letters.length) mark(state.lesson,0);
       if(x.viaWord) play(keyPic(x),x.pic.w); else play(keyLetter(x),x.say, x.pic ? ()=>play(keyPic(x),x.pic.w) : null); };
     grid.appendChild(c);
   });
@@ -431,7 +462,7 @@ function renderTrace(p){
   done.onclick=()=>{
     if(inked<8){ done.textContent="Trace first"; setTimeout(()=>done.textContent="Done",1200); return; }
     addStar(); play(keyLetter(x),x.say);
-    if(state.traceIdx<L.letters.length-1){ state.traceIdx++; render(); } else { state.step=2; render(); }
+    if(state.traceIdx<L.letters.length-1){ state.traceIdx++; render(); } else { mark(state.lesson,1); state.step=2; render(); }
   };
 }
 
@@ -465,7 +496,7 @@ function renderPlay(p){
         // Let the confirming sound finish, then move on (with a safety timer if it never ends).
         let moved=false;
         const advance=()=>{ if(moved) return; moved=true; stopAudio();
-          G.round++; if(G.round>=6){ state.step=3; state.game=null; } else G.cur=newRound(G.round); render(); };
+          G.round++; if(G.round>=6){ mark(state.lesson,2); state.step=3; state.game=null; } else G.cur=newRound(G.round); render(); };
         play("ding",""); setTimeout(advance,700);
       } else { b.classList.remove("wrong"); void b.offsetWidth; b.classList.add("wrong");
         fb.className="feedback bad"; fb.textContent="Try again"; play(keyLetter(R.target),R.target.say); }
@@ -488,14 +519,19 @@ function renderRead(p){
   p.append(el("p",{class:"hint"}, L.words.length
     ? "Try reading each word aloud first, then tap to check."
     : "Say each letter aloud first, then tap Check to hear if you were right."));
-  const grid=el("div",{class:"words"});
+  const grid=el("div",{class:"words"}); let checked=0;
   items.forEach(w=>{
     const c=el("div",{class:"wcard"});
     const meaning=el("div",{class:"meaning"},"");
     const btns=el("div",{class:"small-btns"});
     const hear=el("button",{},"Hear it"); const check=el("button",{},"Check");
     hear.onclick=()=>play(w.key,w.say);
-    check.onclick=()=>{ if(!meaning.innerHTML){ addStar(); } meaning.innerHTML=`<b>${w.r}</b> · ${w.m}`; play(w.key,w.say); };
+    check.onclick=()=>{
+      if(!meaning.innerHTML){ addStar(); checked++;
+        if(checked===items.length){ mark(state.lesson,3);
+          if(lessonDone(state.lesson) && !p.querySelector(".done-msg"))
+            grid.after(el("p",{class:"done-msg"},`شاباش! Lesson ${state.lesson+1} complete.`)); } }
+      meaning.innerHTML=`<b>${w.r}</b> · ${w.m}`; play(w.key,w.say); };
     btns.append(hear,check);
     c.append(el("span",{class:"ur"},w.text),meaning,btns);
     grid.appendChild(c);
@@ -521,6 +557,7 @@ function render(){
   if(stories){ renderStory(p); }
   else { renderNav(); preloadLesson(state.lesson); [renderMeet,renderTrace,renderPlay,renderRead][state.step](p); }
   $("#stars").textContent="★ "+state.stars;
+  renderProgress();
 }
 
 
@@ -634,7 +671,7 @@ function renderStory(p){
   const dots=el("div",{class:"dots","aria-label":`Page ${state.page+1} of ${st.pages.length}`});
   st.pages.forEach((_,i)=>dots.append(el("span",{class:i===state.page?"on":""})));
   next.onclick=()=>{ stopReading();
-    if(last){ addStar(); p.querySelector(".story-nav").replaceWith(el("p",{class:"done-msg"},"شاباش! Well done, you finished the story. ★")); return; }
+    if(last){ addStar(); SD[st.id]=1; store.set("hs.storyDone",SD); renderProgress(); p.querySelector(".story-nav").replaceWith(el("p",{class:"done-msg"},"شاباش! Well done, you finished the story. ★")); return; }
     state.page++; render(); };
   back.onclick=()=>{ stopReading(); state.page--; render(); };
   nav.append(next,dots,back);
@@ -660,6 +697,18 @@ function setFont(naskh){
   store.set("hs.naskh",naskh); render();
 }
 function setMode(m){ stopAudio(); if(typeof stopReading==="function") stopReading(); state.mode=m; state.game=null; store.set("hs.mode",m); render(); window.scrollTo({top:0}); }
+// Start again: a second tap within 4 seconds confirms, for a phone shared by brothers and sisters.
+let resetArmed=false;
+$("#reset").onclick=()=>{
+  const b=$("#reset");
+  if(!resetArmed){ resetArmed=true; b.textContent="Tap again to clear all progress";
+    clearTimeout(b.t); b.t=setTimeout(()=>{ resetArmed=false; b.textContent="Start again"; },4000); return; }
+  resetArmed=false; clearTimeout(b.t);
+  Object.keys(P).forEach(k=>delete P[k]); Object.keys(SD).forEach(k=>delete SD[k]);
+  store.set("hs.progress",{}); store.set("hs.storyDone",{});
+  state.stars=0; store.set("hs.stars",0); state.lesson=0; state.step=0; state.game=null; store.set("hs.lesson",0);
+  b.textContent="Progress cleared"; setTimeout(()=>{ b.textContent="Start again"; },2500); render(); window.scrollTo({top:0});
+};
 $("#m-letters").onclick=()=>setMode("letters"); $("#m-stories").onclick=()=>setMode("stories");
 $("#f-nast").onclick=()=>setFont(false); $("#f-naskh").onclick=()=>setFont(true);
 if(store.get("hs.naskh",false)) document.documentElement.classList.add("naskh"),
