@@ -11,7 +11,7 @@ img{max-width:100%}
 [hidden]{display:none!important}
 </style>
 <title>Harf Safar</title>
-<meta name="claude:search" content="A children's Urdu reading app: 15 letter lessons with Meet, Trace, Play and Read steps, plus a tap-a-word picture story. Each lesson shows progress dots, and a bar tracks lessons and stories finished on this device. Like an alphabet phonics app or a bilingual early reader.">
+<meta name="claude:search" content="A children's Urdu reading app: 15 letter lessons with Meet, Trace, Play and Read steps, plus tap-a-word picture stories on a story shelf. Each lesson shows progress dots, and a bar tracks lessons and stories finished on this device. Like an alphabet phonics app or a bilingual early reader.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700&family=Noto+Nastaliq+Urdu:wght@400;700&family=Noto+Naskh+Arabic:wght@500;700&display=swap">
@@ -21,7 +21,7 @@ img{max-width:100%}
   --bg:#EEF6F3; --surface:#FFFFFF; --ink:#12343B; --muted:#56757A; --line:#CFE3DD;
   --accent:#F2A516; --accent-ink:#3A2600; --accent-soft:#FDF0D3;
   --good:#2E8B57; --bad:#C8483C; --trace:#D9E9E4;
-  --sky:#DDEFF7; --grass:#9ED39A; --leaf:#4FA36B; --trunk:#8A5A3B; --kite:#E2483D; --skin:#E8B48F; --shirt:#2F7FA8; --dadshirt:#3C6E47; --sun:#F7C94B;
+  --sky:#DDEFF7; --grass:#9ED39A; --leaf:#4FA36B; --trunk:#8A5A3B; --kite:#E2483D; --skin:#E8B48F; --shirt:#2F7FA8; --dadshirt:#3C6E47; --sun:#F7C94B; --cat:#E8964A; --wood:#B7845A; --floor:#E4D3BC; --bed:#8FB8DE;
   --f-display:"Baloo 2", "Nunito", system-ui, sans-serif;
   --f-body:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-urdu:"Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Noto Naskh Arabic", serif;
@@ -30,12 +30,12 @@ img{max-width:100%}
   --bg:#0F2226; --surface:#16323A; --ink:#E6F2EF; --muted:#9DB9B5; --line:#24464E;
   --accent:#F5B53A; --accent-ink:#2A1B00; --accent-soft:#3A3220;
   --good:#5CC48A; --bad:#EE7A6E; --trace:#21434A;
-  --sky:#1B3C4A; --grass:#2E5F3A; --leaf:#3F8A57; --trunk:#7A4F33; --kite:#EE6255; --skin:#D9A47F; --shirt:#4B9BC4; --dadshirt:#5A9466; --sun:#E9B93A; color-scheme:dark } }
+  --sky:#1B3C4A; --grass:#2E5F3A; --leaf:#3F8A57; --trunk:#7A4F33; --kite:#EE6255; --skin:#D9A47F; --shirt:#4B9BC4; --dadshirt:#5A9466; --sun:#E9B93A; --cat:#E39A55; --wood:#8B6340; --floor:#3A3328; --bed:#4E739A; color-scheme:dark } }
 :root[data-theme="dark"]{
   --bg:#0F2226; --surface:#16323A; --ink:#E6F2EF; --muted:#9DB9B5; --line:#24464E;
   --accent:#F5B53A; --accent-ink:#2A1B00; --accent-soft:#3A3220;
   --good:#5CC48A; --bad:#EE7A6E; --trace:#21434A;
-  --sky:#1B3C4A; --grass:#2E5F3A; --leaf:#3F8A57; --trunk:#7A4F33; --kite:#EE6255; --skin:#D9A47F; --shirt:#4B9BC4; --dadshirt:#5A9466; --sun:#E9B93A; color-scheme:dark }
+  --sky:#1B3C4A; --grass:#2E5F3A; --leaf:#3F8A57; --trunk:#7A4F33; --kite:#EE6255; --skin:#D9A47F; --shirt:#4B9BC4; --dadshirt:#5A9466; --sun:#E9B93A; --cat:#E39A55; --wood:#8B6340; --floor:#3A3328; --bed:#4E739A; color-scheme:dark }
 :root.naskh{ --f-urdu:"Noto Naskh Arabic", "Noto Nastaliq Urdu", serif; }
 
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5}
@@ -143,6 +143,10 @@ canvas{width:100%;max-width:340px;aspect-ratio:1/1;border-radius:18px;background
 .voice-warn{background:var(--accent-soft);border-radius:14px;padding:10px 14px;font-size:.9rem;margin:0}
 
 /* stories */
+.shelf{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.shelf .chip{flex:none;display:flex;flex-direction:column;align-items:center;padding:2px 14px 6px}
+.shelf .chip small{font-size:.75rem;color:var(--muted);font-weight:700}
+.shelf .chip .ur{font-size:1.2rem;line-height:2}
 .story-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .story-title{font-size:1.7rem;line-height:2.2;margin:0}
 .scene{width:100%;max-width:100%;aspect-ratio:8/5;border-radius:16px;display:block;background:var(--sky)}
@@ -194,7 +198,7 @@ canvas{width:100%;max-width:340px;aspect-ratio:1/1;border-radius:18px;background
 
   <section class="panel" id="panel" aria-live="polite"></section>
 
-  <p class="note">All 15 letter lessons and one story, read by Tauseef. Pictures are placeholders. Version 21. <button class="reset" id="reset">Start again</button></p>
+  <p class="note">All 15 letter lessons and two stories, read by Tauseef. Pictures are placeholders. Version 22. <button class="reset" id="reset">Start again</button></p>
 </div>
 
 <script>
@@ -279,7 +283,7 @@ const store = {
   set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
 };
 const state = { lesson: store.get("hs.lesson",0), step:0, stars: store.get("hs.stars",0),
-  traceIdx:0, game:null, mode: store.get("hs.mode","letters"), page:0, showEn:false };
+  traceIdx:0, game:null, mode: store.get("hs.mode","letters"), page:0, showEn:false, story: store.get("hs.story",0) };
 
 /* ---------- audio ---------- */
 let urduVoice = null;
@@ -301,7 +305,7 @@ const keyLetter=x=>x.viaWord ? "pic-"+slug(x.pic.m) : "letter-"+(x.id||slug(x.na
 /* Sounds are downloaded once per lesson and kept in memory, so taps play instantly.
    Web Audio also keeps playing allowed on phones after the first tap. */
 // Bump this whenever audio files change, so phones fetch the new recordings.
-const AUDIO_VERSION="20";
+const AUDIO_VERSION="22";
 let ctx=null, current=null, playToken=0;
 const buffers={};   // key -> Promise<AudioBuffer|null>
 // On iPhone, mark this as media playback so the silent switch doesn't mute lessons.
@@ -581,6 +585,25 @@ const STORIES=[{
     "ابو":{r:"abbu", en:"dad", ur:"والد", key:"word-abbu"},
     "خوش":{r:"khush", en:"happy", ur:"اداس کا اُلٹ", key:"sw-khush"}
   }
+},{
+  id:"cat", title:"مانو کہاں ہے؟", en:"Where is Mano?",
+  pages:[
+    {scene:1, s:["یہ علی کی بلی ہے۔","اس کا نام مانو ہے۔"], en:"This is Ali's cat. Her name is Mano."},
+    {scene:2, s:["ایک دن مانو چھپ جاتی ہے۔","علی اسے ڈھونڈتا ہے۔"], en:"One day Mano hides. Ali looks for her."},
+    {scene:3, s:["مانو میز کے نیچے نہیں ہے۔","مانو باغ میں بھی نہیں ہے۔"], en:"Mano is not under the table. Mano is not in the garden either."},
+    {scene:4, s:["مانو علی کے بستر پر سو رہی ہے!","علی ہنستا ہے۔"], en:"Mano is sleeping on Ali's bed! Ali laughs."}
+  ],
+  words:{
+    "بلی":{r:"billi", en:"cat", ur:"میاؤں میاؤں کرنے والا جانور", key:"pic-cat"},
+    "چھپ":{r:"chhup", en:"hide (chhup jaana: to hide)", ur:"ایسی جگہ جانا جہاں کوئی نہ دیکھے", key:"sw-chhup"},
+    "ڈھونڈتا":{r:"ḍhoonḍta", en:"looks for (ḍhoonḍna: to search)", ur:"تلاش کرتا ہے", key:"sw-dhoondta"},
+    "میز":{r:"mez", en:"table", ur:"جس پر کھانا رکھتے ہیں", key:"word-mez"},
+    "نیچے":{r:"neeche", en:"under, below", ur:"اوپر کا اُلٹ", key:"sw-neeche"},
+    "باغ":{r:"baagh", en:"garden", ur:"جہاں پھول اور پیڑ ہوتے ہیں", key:"word-baagh"},
+    "بستر":{r:"bistar", en:"bed", ur:"جس پر ہم سوتے ہیں", key:"sw-bistar"},
+    "سو":{r:"so", en:"sleep (so rahi hai: is sleeping)", ur:"آنکھیں بند کر کے آرام کرنا", key:"sw-so"},
+    "ہنستا":{r:"hansta", en:"laughs (hansna: to laugh)", ur:"خوش ہو کر ہا ہا کرتا ہے", key:"sw-hansta"}
+  }
 }];
 const sentKey=(st,pg,i)=>`story-${st.id}-${pg+1}${"ab"[i]}`;
 
@@ -608,7 +631,38 @@ function tree(x){
   return `<rect x="${x-8}" y="105" width="16" height="70" fill="var(--trunk)"/>
   <circle cx="${x}" cy="80" r="38" fill="var(--leaf)"/><circle cx="${x-30}" cy="98" r="24" fill="var(--leaf)"/><circle cx="${x+30}" cy="98" r="24" fill="var(--leaf)"/>`;
 }
-function scene(n){
+function cat(x,y,o={}){
+  const k=o.scale||1;
+  if(o.asleep) return `<ellipse cx="${x}" cy="${y-9*k}" rx="${22*k}" ry="${11*k}" fill="var(--cat)" stroke="var(--ink)" stroke-width="1.5"/>
+    <circle cx="${x-18*k}" cy="${y-14*k}" r="${9*k}" fill="var(--cat)" stroke="var(--ink)" stroke-width="1.5"/>
+    <path d="M${x-25*k} ${y-20*k} l2 ${-9*k} l5 ${6*k} M${x-15*k} ${y-22*k} l3 ${-8*k} l3 ${8*k}" fill="var(--cat)" stroke="var(--ink)" stroke-width="1.5"/>
+    <path d="M${x-22*k} ${y-14*k} q2 2 4 0 M${x-16*k} ${y-14*k} q2 2 4 0" stroke="var(--ink)" stroke-width="1.3" fill="none"/>
+    <path d="M${x+20*k} ${y-6*k} q14 4 6 -12" stroke="var(--ink)" stroke-width="1.5" fill="none"/>
+    <text x="${x+4*k}" y="${y-30*k}" font-size="${12*k}" font-family="sans-serif" fill="var(--muted)">z z z</text>`;
+  return `<path d="M${x+14*k} ${y-6*k} q22 -6 12 -30" stroke="var(--cat)" stroke-width="${5*k}" fill="none" stroke-linecap="round"/>
+    <ellipse cx="${x}" cy="${y-12*k}" rx="${16*k}" ry="${13*k}" fill="var(--cat)" stroke="var(--ink)" stroke-width="1.5"/>
+    <circle cx="${x-4*k}" cy="${y-32*k}" r="${10*k}" fill="var(--cat)" stroke="var(--ink)" stroke-width="1.5"/>
+    <path d="M${x-12*k} ${y-37*k} l1 ${-11*k} l7 ${6*k} M${x+1*k} ${y-41*k} l5 ${-7*k} l2 ${10*k}" fill="var(--cat)" stroke="var(--ink)" stroke-width="1.5"/>
+    <circle cx="${x-8*k}" cy="${y-33*k}" r="1.5" fill="var(--ink)"/><circle cx="${x}" cy="${y-33*k}" r="1.5" fill="var(--ink)"/>
+    <path d="M${x-6*k} ${y-28*k} q2 2 4 0" stroke="var(--ink)" stroke-width="1.2" fill="none"/>`;
+}
+function catScene(n){
+  const floor=`<rect x="0" y="170" width="320" height="30" fill="var(--floor)"/>`;
+  const q=(x,y)=>`<text x="${x}" y="${y}" font-size="26" style="font-family:var(--f-display)" font-weight="800" fill="var(--accent)">?</text>`;
+  const table=x=>`<rect x="${x}" y="118" width="90" height="10" rx="3" fill="var(--wood)"/><rect x="${x+6}" y="128" width="7" height="42" fill="var(--wood)"/><rect x="${x+77}" y="128" width="7" height="42" fill="var(--wood)"/>`;
+  if(n===1) return `<circle cx="280" cy="36" r="16" fill="var(--sun)"/>` + figure(120,172,"happy") + cat(185,172) + floor;
+  if(n===2) return `<rect x="232" y="70" width="62" height="100" rx="4" fill="var(--wood)"/><circle cx="244" cy="122" r="3" fill="var(--ink)"/>`
+      + `<path d="M296 160 q14 -4 10 -24" stroke="var(--cat)" stroke-width="5" fill="none" stroke-linecap="round"/>`
+      + figure(110,172,"happy") + q(126,96) + floor;
+  if(n===3) return table(40) + `<rect x="160" y="40" width="150" height="130" fill="var(--grass)" opacity=".55"/>` + tree(240)
+      + figure(160,172,"sad") + q(176,96) + floor;
+  if(n===4) return `<rect x="150" y="128" width="150" height="34" rx="6" fill="var(--bed)"/><rect x="290" y="104" width="12" height="66" rx="3" fill="var(--wood)"/>
+      <rect x="150" y="162" width="10" height="8" fill="var(--wood)"/><rect x="160" y="118" width="40" height="14" rx="6" fill="var(--surface)"/>`
+      + cat(230,132,{asleep:true}) + figure(90,172,"happy",{armUp:true}) + floor;
+  return "";
+}
+function scene(n,st){
+  if(st && st.id==="cat") return `<svg class="scene" viewBox="0 0 320 200" role="img" aria-label="Story picture">${catScene(n)}</svg>`;
   const ground=`<rect x="0" y="170" width="320" height="30" fill="var(--grass)"/>`;
   const sun=`<circle cx="40" cy="36" r="16" fill="var(--sun)"/>`;
   let body="";
@@ -626,14 +680,23 @@ function preloadStory(st){
   Object.values(st.words).forEach(w=>loadClip(w.key));
 }
 function renderStory(p){
-  const st=STORIES[0];
+  if(!(state.story>=0 && state.story<STORIES.length)) state.story=0;
+  const st=STORIES[state.story];
+  // the story shelf: one button per story
+  const shelf=el("div",{class:"shelf",role:"group","aria-label":"Stories"});
+  STORIES.forEach((x,i)=>{
+    const b=el("button",{class:"chip","aria-pressed":String(i===state.story)},`<span class="ur">${x.title}</span><small>${SD[x.id]?"★ ":""}${x.en}</small>`);
+    b.onclick=()=>{ stopReading(); state.story=i; state.page=0; store.set("hs.story",i); render(); };
+    shelf.appendChild(b);
+  });
+  p.append(shelf);
   if(state.page==null||state.page>=st.pages.length) state.page=0;
   const pg=st.pages[state.page]; preloadStory(st);
 
   const head=el("div",{class:"story-head"});
   head.append(el("h2",{class:"ur story-title"},st.title), el("span",{class:"hint"},st.en));
   p.append(head);
-  p.insertAdjacentHTML("beforeend", scene(pg.scene));
+  p.insertAdjacentHTML("beforeend", scene(pg.scene,st));
 
   // the page text: sentences, with glossary words as buttons
   const text=el("p",{class:"ur story-text"});
@@ -671,7 +734,11 @@ function renderStory(p){
   const dots=el("div",{class:"dots","aria-label":`Page ${state.page+1} of ${st.pages.length}`});
   st.pages.forEach((_,i)=>dots.append(el("span",{class:i===state.page?"on":""})));
   next.onclick=()=>{ stopReading();
-    if(last){ addStar(); SD[st.id]=1; store.set("hs.storyDone",SD); renderProgress(); p.querySelector(".story-nav").replaceWith(el("p",{class:"done-msg"},"شاباش! Well done, you finished the story. ★")); return; }
+    if(last){ addStar(); SD[st.id]=1; store.set("hs.storyDone",SD); renderProgress(); const end=el("div",{class:"row"}); end.append(el("p",{class:"done-msg"},"شاباش! Well done, you finished the story. ★"));
+      const nx=STORIES.findIndex((x,i)=>i!==state.story && !SD[x.id]);
+      if(nx>=0){ const b=el("button",{class:"btn primary"},"Next story: "+STORIES[nx].en);
+        b.onclick=()=>{ state.story=nx; state.page=0; store.set("hs.story",nx); render(); window.scrollTo({top:0}); }; end.append(b); }
+      p.querySelector(".story-nav").replaceWith(end); return; }
     state.page++; render(); };
   back.onclick=()=>{ stopReading(); state.page--; render(); };
   nav.append(next,dots,back);
